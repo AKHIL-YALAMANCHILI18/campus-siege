@@ -13,7 +13,7 @@ function classroom(){
  }
  if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
  const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 03':'CAMPUS ALERT'
- const text=elapsed<2.5?'Binary search starts at the middle element.':elapsed<4.7?'23 is greater than 16. Search the right half.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':'Evacuate the building!'
+ const text=elapsed<2.25?'In binary search, start at the middle.':elapsed<5.05?'23 is greater than 16, so look right.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':'Evacuate the building!'
  if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
  if($('sub').textContent!==text)$('sub').textContent=text
 }
