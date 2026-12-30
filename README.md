@@ -4,7 +4,7 @@ Open web/index.html in a current browser. For internet play, deploy this project
 ## Playing with friends
 1. Select Play online and enter a callsign. One player selects Create room and shares the six-character code privately.
 2. Other players open the same site, enter their own names and select Join room. Enter the code before the host starts.
-3. Choose Start 3D to play in real time. Click the scene to capture the mouse. Move with WASD and look with the mouse. Hold right click to zoom and left click to fire at the crosshair. Esc releases the pointer. On touchscreens drag to aim and use Fire. Press R to reload. Walk over a green crate to heal. Reach the central H together before the five-minute pickup. The first survivor there after the countdown triggers extraction. Classic turn mode is available separately.
+3. Choose Start 3D to play in real time. Click the scene to capture the mouse. Move with WASD and look with the mouse. Hold right click to zoom and left click to fire at the crosshair. Esc releases the pointer. On touchscreens use the joystick, swipe to look, tap Aim to toggle sights, hold Fire and tap Reload to refill. After elimination, use Q/E or tap the spectator arrows to change teammates. Press R to reload. Walk over a green crate to heal. Reach the central H together before the five-minute pickup. The first survivor there after the countdown triggers extraction. Classic turn mode is available separately.
 4. Keep the host tab active. A disconnected player drops out in 3D. In classic mode the host controls empty slots. Closing or reloading the host tab ends the room. The host can return everyone to the lobby after a match.
 
 ## Networking
