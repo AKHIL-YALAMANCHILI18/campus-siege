@@ -91,10 +91,24 @@ function openRoom(host,retry=false){
  let reconnecting=false
  const p=peer=new Peer(host?prefix+code:prefix+crypto.randomUUID(),{secure:true})
  watchdog=setTimeout(()=>{if(peer===p){resetRoom('Connection timed out. Retry or play solo.');$('solo').hidden=false}},20000)
+ // Signaling and the active WebRTC data channel have separate lifetimes.
+ let retryDelay=1500,signalTimer
+ function restoreSignal(){
+  if(peer!==p||seat<0||p.destroyed||signalTimer)return
+  if(phase==='lobby')$('stats').textContent='Reconnecting to room service…'
+  signalTimer=setTimeout(()=>{
+   signalTimer=null
+   if(peer!==p||p.destroyed||!p.disconnected)return
+   retryDelay=Math.min(retryDelay*2,15000)
+   p.reconnect()
+  },retryDelay)
+ }
+ p.on('disconnected',restoreSignal)
  p.on('error',e=>{
   if(p!==peer)return
   if(seat===0&&e.type==='webrtc')return
-  if(seat===-1&&['network','socket-error','socket-closed','server-error'].includes(e.type)){
+  if(['network','socket-error','socket-closed','server-error'].includes(e.type)){
+   if(seat>=0&&!p.destroyed){restoreSignal();return}
    if(reconnecting)return
    if(!retry){
     reconnecting=true
@@ -113,7 +127,12 @@ function openRoom(host,retry=false){
  })
  p.on('connection',accept)
  p.on('open',()=>{
-  if(peer!==p||seat!==-1||reconnecting)return
+  if(peer!==p||reconnecting)return
+  clearTimeout(signalTimer);signalTimer=null;retryDelay=1500
+  if(seat>=0){
+   if(phase==='lobby')$('stats').textContent=seat===0?'Room host':'Connected'
+   return
+  }
   if(host){clearTimeout(watchdog);seat=0;members[0]=name;lobby();return}
   link=p.connect(prefix+code,{reliable:true,metadata:{name}})
   link.on('data',s=>{if(p===peer)receive(s)})
