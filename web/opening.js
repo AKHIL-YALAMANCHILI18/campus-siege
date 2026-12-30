@@ -1,12 +1,36 @@
 // A host-timed opening sequence shared by every player
 let cargoRig,canopy,flightMix,flightBody,landingDust
+// The host owns both countdowns. Correct drift after buffering or tab suspension.
+function classroom(){
+ const movie=$('lecture'),elapsed=26-match.intro
+ if(movie.hidden){
+  setCinema(true)
+  movie.hidden=false
+  movie.muted=true
+  movie.play().catch(()=>{})
+  $('skip').textContent='Skip classroom'
+  $('sceneTitle').textContent=''
+ }
+ if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
+ const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 03':'CAMPUS ALERT'
+ const text=elapsed<2.5?'Binary search starts at the middle element.':elapsed<4.7?'23 is greater than 16. Search the right half.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':'Evacuate the building!'
+ if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
+ if($('sub').textContent!==text)$('sub').textContent=text
+}
+function stopLecture(){
+ const movie=$('lecture')
+ if(movie.hidden)return
+ movie.pause();movie.hidden=true;movie.currentTime=0
+ $('skip').textContent='Skip intro'
+}
 function setCinema(active){
+ if(!active)stopLecture()
  document.body.classList.toggle('drop',active)
  $('cinema').hidden=!active
  $('skip').hidden=seat!==0
 }
 $('skip').onclick=()=>{
- if(seat===0&&phase==='arena'&&match.intro){match.intro=0;sendArena()}
+ if(seat===0&&phase==='arena'&&match.intro){match.intro=match.intro>12?12:0;sendArena()}
 }
 function prepareDrop(){
  cargoRig=group(world)

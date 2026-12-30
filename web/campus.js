@@ -97,6 +97,8 @@ function campusStart(){
 
 function drawCampus(t){
  if(!renderer||$('world').hidden)return
+ if(phase==='arena'&&match.intro>12){classroom();clock3=t;return}
+ stopLecture()
  const w=innerWidth,h=innerHeight,wide=w/h,room=phase==='lobby'
  fitCanvas(w,h,t)
  const dt=Math.min(.1,t-clock3);clock3=t
