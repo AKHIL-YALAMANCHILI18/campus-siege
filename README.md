@@ -27,3 +27,6 @@ Audio starts after interaction. The Audio panel saves local music and effect vol
 
 ## Multiplayer smoke test
 With Node.js and Edge installed, run `npm install --no-save --no-package-lock playwright-core` and then `node tests/coop.cjs`. Set GAME_URL to override the production URL or BROWSER_CHANNEL to select another installed Chromium channel. The test uses two isolated browser contexts with desktop and emulated touch controls. It creates temporary rooms in both hosting directions, interrupts signaling, and checks movement and firing across WebRTC. Physical devices and separate networks still need independent testing.
+
+## Baked campus lighting
+Run `node bake.cjs` from the repository root with Edge and playwright-core installed after changing the layout or source photos. Commit the generated web/material-data.js. The bake projects static geometry at 1.4 m per floor, traces 48 horizontal rays per probe and computes three diffuse bounces using wall colors. A shared atlas stores the courtyard and floor lighting. These slices approximate vertical lighting and exclude moving objects. Photo luminance provides estimated tangent slopes and roughness packed into RGB. The game loads the baked data directly.

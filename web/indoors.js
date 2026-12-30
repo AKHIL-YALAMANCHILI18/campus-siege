@@ -11,21 +11,24 @@ function hall(g,x,floors,name,width){
  b.roof=name==='SOUTH'
  halls.push(b)
  const root=group(world,b.x,0,b.z);root.rotation.y=g.rotation.y;b.root=root
- const bins=new Map(),mat=new T.MeshLambertMaterial({emissive:0x100e0b}),transform=new T.Object3D()
+ const bins=new Map(),mat=new T.MeshStandardMaterial({normalMap:detailMap('marble'),envMapIntensity:.28,emissive:0x090806}),transform=new T.Object3D()
  // Local surface grain and contact shading stay consistent across instanced floors.
  mat.onBeforeCompile=shader=>{
+  shader.uniforms.tileBase={value:b.id*5}
+  shader.uniforms.topFloor={value:floors}
+  shader.uniforms.wallDetail={value:detailMap('paint')}
+  shader.uniforms.woodDetail={value:detailMap('wood')}
   shader.uniforms.halfWidth={value:width}
   shader.uniforms.gallery={value:name==='APEX'?1:0}
   shader.uniforms.plaster={value:photoMap('paint')}
   shader.uniforms.timber={value:photoMap('wood')}
   shader.uniforms.stoneFloor={value:photoMap('marble')}
   shader.vertexShader='varying vec3 roomPt; varying float upFace;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nupFace=abs(normal.y);roomPt=(instanceMatrix*vec4(transformed,1.)).xyz;')
-  shader.fragmentShader='uniform float halfWidth,gallery; uniform sampler2D plaster,timber,stoneFloor; varying vec3 roomPt; varying float upFace;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  shader.fragmentShader='uniform float halfWidth,gallery,tileBase,topFloor; uniform sampler2D wallDetail,woodDetail; uniform sampler2D plaster,timber,stoneFloor; varying vec3 roomPt; varying float upFace;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    float level=mod(roomPt.y+.02,3.38);
    float d=-roomPt.z;
    float x=abs(roomPt.x);
-   float fleck=fract(sin(dot(floor(roomPt*120.),vec3(23.6,15.1,42.4)))*44358.137);
-   float light=.68+.025*fleck;
+   float light=.81;
    // Diffuse skylight from the gallery and the three classroom window bays.
    float bay=abs(mod(d-4.02,2.56)-1.28);
    float skySide=exp(-.54*abs(halfWidth-x))*(1.-smoothstep(.79,1.28,bay))*smoothstep(3.6,4.2,d)*(1.-smoothstep(11.,12.,d));
@@ -33,7 +36,7 @@ function hall(g,x,floors,name,width){
    float poolX=d<3.5?min(x,abs(x-4.7)):abs(x-(halfWidth+3.)*.5);
    float poolD=d<3.5?abs(d-1.85):min(abs(d-5.5),abs(d-9.7));
    float glow=exp(-.38*(poolX*poolX+poolD*poolD));
-   light+=.36*glow+.98*skySide+.78*front;
+   light+=.19*glow+.52*skySide+.46*front;
    light*=.68+.32*smoothstep(.0,.45,abs(level-3.2));
    diffuseColor.rgb*=vec3(1.,.97,.91)+vec3(-.09,.04,.21)*(front+skySide);
    if(level>3.12){
@@ -52,11 +55,14 @@ function hall(g,x,floors,name,width){
    }else light*=.8+.2*smoothstep(0.,.5,level);
    vec2 face=upFace>.85?roomPt.xz:vec2(roomPt.x+roomPt.z,roomPt.y);
    vec3 tint=diffuseColor.rgb;
-   if(level<.04){
+   bool woodFace=tint.r>tint.g*2.2&&tint.r>.23&&tint.g>.08;
+   bool floorFace=level<.04&&upFace>.9;
+   vec2 grain=upFace>.9&&level>3.12?roomPt.xz*.33:floorFace?roomPt.xz*.34:(woodFace?face*vec2(.9,.42):face*.52);
+   if(floorFace){
     vec2 uvFloor=roomPt.xz*.34;
     float seam=min(fract(uvFloor.x*3.),fract(uvFloor.y*3.));
     diffuseColor.rgb*=texture2D(stoneFloor,uvFloor).rgb*3.7*(.84+.16*smoothstep(.0,.012,seam));
-   }else if(tint.r>tint.g*2.2&&tint.r>.23&&tint.g>.08){
+   }else if(woodFace){
     diffuseColor.rgb*=texture2D(timber,face*vec2(.9,.42)).rgb*vec3(9.,22.,42.);
    }else{
     diffuseColor.rgb*=texture2D(plaster,face*.52).rgb*vec3(1.4,1.52,1.7);
@@ -65,7 +71,11 @@ function hall(g,x,floors,name,width){
     diffuseColor.rgb=vec3(1.32,1.44,1.59)*texture2D(plaster,roomPt.xz*.33).rgb;
     light=light*.75+.83;
    }
-   diffuseColor.rgb*=light;`)
+   diffuseColor.rgb*=light;
+   float tile=tileBase+clamp(floor((roomPt.y+.04)/3.38),0.,topFloor-1.);
+   vec2 atlasUV=(vec2(mod(tile,6.),floor(tile/6.))+clamp((vec2(roomPt.x,-roomPt.z)+vec2(11.,3.))/22.,.006,.994))/6.;`)
+  packedSurface(shader,'grain','floorFace?texture2D(normalMap,detailUV).rgb:(woodFace?texture2D(woodDetail,detailUV).rgb:texture2D(wallDetail,detailUV).rgb)')
+  bakedLight(shader,'atlasUV','.77','1.65')
  }
  const outlook=surface('atrium',1,1,.55,1.45)
  outlook.emissiveMap=outlook.map

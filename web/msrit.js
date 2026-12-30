@@ -23,26 +23,23 @@ function buildMSRIT(){
   piece(g,0,h/2,0,width,h,10,0xb0b4b4)
   piece(g,0,h+.85,0,5,1.7,6,0x98a5a8)
  }
- const slab=surface('stone',1,5,.82,1.08,.024)
+ const slab=surface('stone',1,1,.82,1.08,.024)
  const wall=surface('paint',5,6,.89,1,.012)
  wall.color.setHex(0xffecea)
- const plinth=surface('stone',2,2,.74,.46,.02)
+ const plinth=surface('stone',1,1,.74,.46,.02)
  const panes=surface('blue',2,1,.22,1.28)
  panes.metalness=.21
  const glazing=surface('windows',1,1,.29,2.1)
  function ground(x,z,w,d,color,level,unused,angle=0){
-  const mat=surface('paving',w/1.28,d/2.15,.91,1,.02)
+  const mat=surface('paving',1,1,.91,1,.02)
   mat.color.setHex(color)
   mat.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 pavement;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npavement=(modelMatrix*vec4(position,1.)).xyz;')
-   shader.fragmentShader='varying vec3 pavement;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-    vec2 q=pavement.xz;
-    float edge=max(abs(q.x),abs(q.y));
-    float shaded=smoothstep(24.,39.,edge);
-    float portico=1.-smoothstep(4.,7.,length(q-vec2(0.,-30.)));
-    float plinth=1.-smoothstep(1.,4.,length(q-vec2(0.,-20.3)));
-    diffuseColor.rgb*=1.-.31*shaded-.28*portico-.38*plinth;
-   `)
+   shader.fragmentShader='varying vec3 pavement;\n'+shader.fragmentShader
+   const uv='pavement.xz*vec2(.48,.58)'
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,'+uv+');')
+   packedSurface(shader,uv)
+   bakedLight(shader,'clamp(pavement.xz*.01+.5,.006,.994)/6.','.62','.95')
   }
   const mesh=new T.Mesh(new T.PlaneGeometry(w,d),mat)
   mesh.position.set(x,level,z);mesh.rotation.set(-Math.PI/2,angle,0,'YXZ');mesh.receiveShadow=true;world.add(mesh)

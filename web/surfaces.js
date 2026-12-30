@@ -6,7 +6,7 @@ function photoMap(key,x=1,y=1){
   const tex=new THREE.TextureLoader().load(campusPhotos[key])
   tex.colorSpace=THREE.SRGBColorSpace
   tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping
-  tex.repeat.set(x,y);tex.anisotropy=8
+  tex.repeat.set(x,y);tex.anisotropy=touchGPU?2:4
   campusMaps.set(id,tex)
  }
  return campusMaps.get(id)
@@ -15,6 +15,56 @@ function surface(key,x,y,roughness,gain=1,bump=0){
  const map=photoMap(key,x,y)
  const m=new THREE.MeshStandardMaterial({map,roughness,envMapIntensity:.56})
  m.color.multiplyScalar(gain)
- if(bump){m.bumpMap=map;m.bumpScale=bump}
+ if(key==='paint'||key==='stone')architecturalFinish(m,key)
+ else if(key==='paving'){
+  m.normalMap=detailMap(key)
+  m.onBeforeCompile=shader=>packedSurface(shader,'vMapUv')
+ }else if(bump){m.bumpMap=map;m.bumpScale=bump}
  return m
+}
+// Data maps use linear channels. Fold the UVs before building the tangent frame
+// so normal directions match the mirrored color texture on alternate tiles.
+const detailMaps=new Map()
+function detailMap(key){
+ if(!detailMaps.has(key)){
+  const tex=new THREE.TextureLoader().load(materialData[key])
+  if(key==='bounce'){
+   tex.flipY=false;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter
+  }else tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping
+  detailMaps.set(key,tex)
+ }
+ return detailMaps.get(key)
+}
+function packedSurface(shader,uv,sample='texture2D(normalMap,detailUV).rgb'){
+ shader.fragmentShader=shader.fragmentShader
+  .replace('#include <roughnessmap_fragment>',`
+   vec2 detailUV=1.-abs(mod(${uv},2.)-1.);
+   vec3 finishData=${sample};
+   float roughnessFactor=clamp(finishData.b,.24,.99);`)
+  .replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('vNormalMapUv','detailUV'))
+  .replace('#include <normal_fragment_maps>',`
+   normal=normalize(tbn*vec3(finishData.rg*2.-1.,1.));`)
+}
+function bakedLight(shader,coords,base,weight){
+ shader.uniforms.bounceAtlas={value:detailMap('bounce')}
+ shader.fragmentShader='uniform sampler2D bounceAtlas;\n'+shader.fragmentShader.replace('#include <lights_fragment_end>',`
+  vec3 bounce=texture2D(bounceAtlas,${coords}).rgb;
+  irradiance=irradiance*${base}+bounce*${weight};
+  #include <lights_fragment_end>`)
+}
+function architecturalFinish(mat,key){
+ mat.normalMap=detailMap(key)
+ mat.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec2 metricUV;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   mat4 frame=modelMatrix;
+   #ifdef USE_INSTANCING
+    frame=frame*instanceMatrix;
+   #endif
+   vec3 pt=(frame*vec4(transformed,1.)).xyz;
+   vec3 axis=normalize(mat3(frame)*normal);
+   metricUV=abs(axis.y)>.8?pt.xz:vec2(dot(pt.xz,vec2(axis.z,-axis.x)),pt.y);
+   metricUV*=vec2(.4,.55);`)
+  shader.fragmentShader='varying vec2 metricUV;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,metricUV);')
+  packedSurface(shader,'metricUV')
+ }
 }
