@@ -1,0 +1,23 @@
+# Last Stand — Campus Siege
+Open web/index.html in a current browser. For internet play, deploy this project root to Vercel using the Other preset. vercel.json selects web as the output. No build command or runtime dependencies are needed on Vercel.
+
+## Playing with friends
+1. Select Play online and enter a callsign. One player selects Create room and shares the six-character code privately.
+2. Other players open the same site, enter their own names and select Join room. Enter the code before the host starts.
+3. Choose Start 3D to play in real time. Click the scene to capture the mouse. Move with WASD and look with the mouse. Hold right click to zoom and left click to fire at the crosshair. Esc releases the pointer. On touchscreens drag to aim and use Fire. Press R to reload. Walk over a green crate to heal. Reach the central H together before the five-minute pickup. The first survivor there after the countdown triggers extraction. Classic turn mode is available separately.
+4. Keep the host tab active. A disconnected player drops out in 3D. In classic mode the host controls empty slots. Closing or reloading the host tab ends the room. The host can return everyone to the lobby after a match.
+
+## Networking
+The web game is implemented separately in JavaScript. The host browser manages game state and validates moves. PeerJS 1.5.5 uses its public signaling service and WebRTC data channels. Internet access is required. Peer connections may expose network addresses to participants. Anyone with the code can join an open slot. Use trusted groups. Firewalls or signaling downtime can block connections. This version does not provide persistent rooms, account authentication or host migration.
+
+## Native C
+The independent console game is in native/survival.c. Build and run in Ubuntu with:
+    gcc -std=c17 -Wall -Wextra native/survival.c -o ~/survival
+    ~/survival
+
+
+
+## 3D assets
+The web/models directory contains 13 locally hosted GLB models, an EXR panorama and model credits. Keep the credits and license notices with the web build. For direct file opening, keep local-models.js alongside the web folder. HTTP builds load the individual model files instead. The lobby and match retain procedural fallback geometry. Four roles share three character meshes. The architecture is exterior scenery.
+The 3D mission opens with a nine-second helicopter supply drop. The host can skip it for everyone. The orange crate heals and reloads living players once. Nearby zombies have live HP bars above their heads.
+Audio starts after interaction. The Audio panel saves local music and effect volumes. M toggles mute. The web build uses audio/*.mp3. Keep local-audio.js next to local-models.js for file-based playback. The original instrumental loop and effects were generated with Sound.

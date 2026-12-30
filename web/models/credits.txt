@@ -1,0 +1,50 @@
+3D model credits — Creative Commons Attribution 4.0
+Models distributed by paprika3D. Scaled, placed, lit and animated in Last Stand.
+
+soldier19.glb — "Survivor | Antoni Galmés Oliver" by agalmes1 (https://sketchfab.com/3d-models/d13155dadb914e9cb8c2998f638ddc02) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+soldier12.glb — "Soldier-Idle" by fabfolio (https://sketchfab.com/3d-models/b2fed9e3aafb4398abe89e64a5315f32) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+soldier2.glb — "Soldier fully rigged character" by Bad boy for life (https://sketchfab.com/3d-models/d5ee1b51099741d2b5e4010f4f781263) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+zombie5.glb — "Zombie Walk Animation" by Leong Ji Fei (https://sketchfab.com/3d-models/6c3b160f56314b0ba9e8845ee5761151) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+zombie8.glb — "Zombie" by pxltiger (https://sketchfab.com/3d-models/73ef58af341e46afba1da53366ed79cf) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+brick7.glb — "Brick Apartment Block" by Ikarian (https://sketchfab.com/3d-models/ff25dd59f13040b59ef5034489ac66ca) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+brick4.glb — "Kostyol2" by shakiller (https://sketchfab.com/3d-models/b22054ce33cc48909ca1cb4ab5e4e82b) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+brick5.glb — "Electricity provider building in Buenos Aires" by Siampo (https://sketchfab.com/3d-models/e5e0f9bad09641e9a2f3dc7f45c50a9b) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+apartment6.glb — "Low Rise Modern Condo 2" by aitortilla01 (https://sketchfab.com/3d-models/2aaa4c5fb7c24e829973ea4576db41ba) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+oak0.glb — "Tree Oak" by William_Godwin (https://sketchfab.com/3d-models/e3389635c5524c24bcc9fc924ed1c362) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+oak2.glb — "Realistic Tree Vol.2" by aliyeredon (https://sketchfab.com/3d-models/736ac8ccedcb41288d81adafae44f4ad) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+sedan3.glb — "broken car" by Belsbury (https://sketchfab.com/3d-models/43c490a1b3ed4ddab1a26b37383cf3ef) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+sedan5.glb — "Post apocalyptic car" by alex_francesca (https://sketchfab.com/3d-models/e11637a9aa5045c1aa4317809e697193) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+"Evening Sky HDRI 016 B" by ambientCG (https://ambientcg.com/view?id=EveningSkyHDRI016B), CC0 1.0 public domain dedication (https://creativecommons.org/publicdomain/zero/1.0/). Optimized for the web by paprika3D.
+
+heli9.glb — "Helicopter 2+motion" by Kapi777 (https://sketchfab.com/3d-models/4fb2b1a6b9c14b1684810a7dca7c930b) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+Models resized, placed and adapted for campus materials and first-person rendering.
+"fps animated carbine" by DJMaesen (https://sketchfab.com/3d-models/62977bb4c53047a185b9f3a0cdf56b87) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+"Palm Tree" by Surya (https://sketchfab.com/3d-models/b9922dd105ee4536b9ca983c26f58e66) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+"Palmeira Palha LP" by A Z U B A  |  interactive visualizations (https://sketchfab.com/3d-models/5462aab4e4c24a628d2cb8a8c6f03fcd) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+"WindowFinal2" by amal6upta (https://sketchfab.com/3d-models/027345ad8cdf47569b12e33973b1d9fc) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+"Gedung Kemenpora" by faraahfdl (https://sketchfab.com/3d-models/b5440dce132f411ab35eea9d988c921c) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+
+Character rigs and retargeted animation samples
+"Strafing" by bloodborn20 (https://sketchfab.com/3d-models/716dacedba044db886e78254f44fda0c) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+"Soldier Crouched Alert Anim" by britdawgmasterfunk (https://sketchfab.com/3d-models/9b73b36ba2184bd1bde5b42810752b69) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+"Zombie Hard Attack Animation" by Leong Ji Fei (https://sketchfab.com/3d-models/b7b7c4ed12c7456f9c5c7da8af4f4f6d) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+"Zombie animation" by dfdsfg (https://sketchfab.com/3d-models/f561c113513c49b2b72dbcc2d9d92429) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+"Running" by @𝕭𝖑𝖚𝖊𝕸𝖔𝖔𝖓 (https://sketchfab.com/3d-models/7e8cce107dff4f7da6bd0516dbb97d07) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
+"FATHER Walking From Mixamo" by lukuta (https://sketchfab.com/3d-models/560dfa0f02e44e9a84c487579a7c076c) is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Optimized for the web by paprika3D.
