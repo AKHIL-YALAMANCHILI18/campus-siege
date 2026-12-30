@@ -21,11 +21,55 @@ function tag(parent,text,x,y,z,w,h,bg='#172430',fg='#ffeec8'){
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}))
  mesh.position.set(x,y,z);parent.add(mesh);return mesh
 }
+const touchGPU=matchMedia('(pointer:coarse)').matches
+const viewBounds=new T.Frustum(), viewProjection=new T.Matrix4()
+const bodyBounds=new T.Sphere(new T.Vector3(),2.4), offscreen=[]
+let shadowTime=-1,radarTime=-1,renderScale=1,slowWindows=0,fastWindows=0
+let sampleTime=0,samples=0
+function fitCanvas(w,h,t){
+ const gap=t-clock3
+ if(gap>0&&gap<.25&&!document.hidden){
+  sampleTime+=gap;samples++
+  if(sampleTime>=1){
+   const fps=samples/sampleTime
+   slowWindows=fps<(touchGPU?38:48)?slowWindows+1:0
+   fastWindows=fps>56?fastWindows+1:0
+   // Require sustained headroom before increasing resolution again.
+   if(slowWindows>=2){renderScale=Math.max(.65,renderScale-.12);slowWindows=0}
+   if(fastWindows>=5){renderScale=Math.min(1,renderScale+.06);fastWindows=0}
+   samples=sampleTime=0
+  }
+ }
+ const budget=touchGPU?920000:2073600
+ const ratio=Math.min(devicePixelRatio,touchGPU?1:1.5,Math.sqrt(budget/(w*h)))*renderScale
+ if(worldWidth!==w||worldHeight!==h||renderer.getPixelRatio()!==ratio){
+  worldWidth=w;worldHeight=h
+  cam.aspect=w/h;cam.updateProjectionMatrix()
+  renderer.setDrawingBufferSize(w,h,ratio)
+ }
+}
+function renderCampus(t){
+ // Cull whole animated bodies only during rendering. Keep their poses and hit zones live.
+ cam.updateMatrixWorld()
+ viewBounds.setFromProjectionMatrix(viewProjection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+ for(const [id,a] of actors){
+  if(id.startsWith('p')||!a.g.visible)continue
+  bodyBounds.center.copy(a.g.position);bodyBounds.center.y+=1.1
+  if(!viewBounds.intersectsSphere(bodyBounds)){
+   a.g.visible=false;offscreen.push(a.g)
+  }
+ }
+ if(t-shadowTime>=(touchGPU?1/12:1/24)){
+  renderer.shadowMap.needsUpdate=true;shadowTime=t
+ }
+ renderer.render(world,cam)
+ for(const g of offscreen)g.visible=true
+ offscreen.length=0
+}
 function campusStart(){
  if(renderer)return
- try{renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'})}
+ try{renderer=new T.WebGLRenderer({canvas:$('world'),antialias:!touchGPU,powerPreference:'high-performance'})}
  catch{ $('world').hidden=true;$('sky').hidden=false;$('launch').disabled=true;$('launch').textContent='WebGL unavailable';return }
- renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1:1.5))
  world=new T.Scene();cam=new T.PerspectiveCamera(52,1,.028,190)
  world.fog=new T.FogExp2(0xc4d5e7,.0085)
  const sky=new T.Mesh(new T.SphereGeometry(145,36,24),new T.ShaderMaterial({
@@ -34,7 +78,7 @@ function campusStart(){
  world.userData.sky=sky;world.add(sky,new T.HemisphereLight(0xe4efff,0xc3ac98,1.42))
  const sun=new T.DirectionalLight(0xffe8c9,2.65);sun.position.set(14,22,-12);world.add(sun)
  buildMSRIT()
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-47,right:47,top:47,bottom:-47,far:115});sun.shadow.camera.updateProjectionMatrix();sun.position.set(38,48,25);sun.shadow.normalBias=.04;world.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial)m.castShadow=m.receiveShadow=true})
+ renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;sun.shadow.mapSize.setScalar(touchGPU?1024:1536);Object.assign(sun.shadow.camera,{left:-47,right:47,top:47,bottom:-47,far:115});sun.shadow.camera.updateProjectionMatrix();sun.position.set(38,48,25);sun.shadow.normalBias=.04;world.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial)m.castShadow=m.receiveShadow=true})
  const pad=part(world,0,.025,0,10,.04,10,0x699372,new T.CylinderGeometry(.5,.5,1,48))
  pad.material=surface('paving',10/1.28,10/2.15,.9,1,.02)
  pad.material.color.setHex(0x658e83);pad.receiveShadow=true
@@ -54,7 +98,7 @@ function campusStart(){
 function drawCampus(t){
  if(!renderer||$('world').hidden)return
  const w=innerWidth,h=innerHeight,wide=w/h,room=phase==='lobby'
- if(cam.aspect!==wide||!clock3||worldWidth!==w||worldHeight!==h){worldWidth=w;worldHeight=h;cam.aspect=wide;cam.updateProjectionMatrix();renderer.setSize(w,h,false)}
+ fitCanvas(w,h,t)
  const dt=Math.min(.1,t-clock3);clock3=t
  updateProps()
  if(!world.background&&assets.has('sky')){
@@ -126,7 +170,7 @@ function drawCampus(t){
    firstPerson(p,t,dt)
    localImpact(p,Math.max(0,dt),cam.rotation.y)
   }
-  radar(p,Math.sin(cam.rotation.y),Math.cos(cam.rotation.y))
+  if(t-radarTime>=.05){radar(p,Math.sin(cam.rotation.y),Math.cos(cam.rotation.y));radarTime=t}
   match.heroes.forEach(h=>{
    if(h!==p)draw(h)
    else if(watch.active){
@@ -166,7 +210,7 @@ function drawCampus(t){
  fadeView()
  animateCampus(t,dt,room)
  updateDetails(t)
- renderer.render(world,cam)
+ renderCampus(t)
 }
 
 let worldWidth,worldHeight

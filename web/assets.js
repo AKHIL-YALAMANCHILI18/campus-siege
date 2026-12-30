@@ -6,7 +6,7 @@ function installModel(n,asset){
   o.castShadow=o.receiveShadow=true
   if(o.isSkinnedMesh)o.frustumCulled=false
   for(const m of [].concat(o.material)){
-   if(m.map)m.map.anisotropy=4
+   if(m.map)m.map.anisotropy=touchGPU?2:4
    if(n.startsWith("oak")||n==="palmyra"||n==="canary"){m.side=T.DoubleSide;if(m.transparent){m.alphaTest=.44;m.transparent=false}}
    if(m.metalness>.65)m.metalness=.28
   }
