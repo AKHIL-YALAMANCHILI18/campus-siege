@@ -54,7 +54,7 @@ function campusStart(){
 function drawCampus(t){
  if(!renderer||$('world').hidden)return
  const w=innerWidth,h=innerHeight,wide=w/h,room=phase==='lobby'
- if(cam.aspect!==wide||!clock3){cam.aspect=wide;cam.updateProjectionMatrix();renderer.setSize(w,h,false)}
+ if(cam.aspect!==wide||!clock3||worldWidth!==w||worldHeight!==h){worldWidth=w;worldHeight=h;cam.aspect=wide;cam.updateProjectionMatrix();renderer.setSize(w,h,false)}
  const dt=Math.min(.1,t-clock3);clock3=t
  updateProps()
  if(!world.background&&assets.has('sky')){
@@ -168,3 +168,5 @@ function drawCampus(t){
  updateDetails(t)
  renderer.render(world,cam)
 }
+
+let worldWidth,worldHeight

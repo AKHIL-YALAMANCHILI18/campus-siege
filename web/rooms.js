@@ -11,7 +11,7 @@ function resetRoom(msg=''){
  clearTimeout(watchdog);clearInterval(timer);running=false
  const old=peer;peer=null;link=null;clients.clear();old?.destroy()
  phase='setup';seat=-1;members=Array(4).fill(null);busy(false)
- show('setup');$('stats').textContent='Online co-op';tell(msg)
+ $('solo').hidden=true;show('setup');$('stats').textContent='Online co-op';tell(msg)
 }
 function lobby(){
  phase='lobby';running=false;show('lobby');$('classic').hidden=seat!==0
@@ -76,23 +76,44 @@ function accept(conn){
   conn.on('close',drop);conn.on('error',drop)
  })
 }
-function openRoom(host){
+$('solo').onclick=()=>{
+ const name=clean($('name').value)||'Survivor'
+ resetRoom();seat=0;members[0]=name;code='';lobby();$('launch').click()
+}
+function openRoom(host,retry=false){
  const name=clean($('name').value)
  if(!name){$('name').focus();return tell('Enter your callsign first.')}
  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
  code=host?Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>alphabet[b%32]).join(''):$('pin').value.trim().toUpperCase()
  if(!/^[A-Z2-9]{6}$/.test(code))return tell('Enter the six-character room code.')
+ $('solo').hidden=true
  busy(true);tell(host?'Creating room…':'Contacting host…')
+ let reconnecting=false
  const p=peer=new Peer(host?prefix+code:prefix+crypto.randomUUID(),{secure:true})
- watchdog=setTimeout(()=>{if(peer===p)resetRoom('Connection timed out. Check your network and retry.')},20000)
+ watchdog=setTimeout(()=>{if(peer===p){resetRoom('Connection timed out. Retry or play solo.');$('solo').hidden=false}},20000)
  p.on('error',e=>{
   if(p!==peer)return
   if(seat===0&&e.type==='webrtc')return
+  if(seat===-1&&['network','socket-error','socket-closed','server-error'].includes(e.type)){
+   if(reconnecting)return
+   if(!retry){
+    reconnecting=true
+    clearTimeout(watchdog);tell('Reconnecting…')
+    watchdog=setTimeout(()=>{
+     if(peer!==p||seat!==-1)return
+     peer=null;p.destroy();openRoom(host,true)
+    },1500)
+    return
+   }
+   resetRoom('Co-op unavailable. Try another network or play solo.')
+   $('solo').hidden=false
+   return
+  }
   resetRoom(e.type==='peer-unavailable'?'Room not found. Check the code and ask the host to keep the room open.':'Connection failed. Try again. '+e.type)
  })
  p.on('connection',accept)
  p.on('open',()=>{
-  if(peer!==p||seat!==-1)return
+  if(peer!==p||seat!==-1||reconnecting)return
   if(host){clearTimeout(watchdog);seat=0;members[0]=name;lobby();return}
   link=p.connect(prefix+code,{reliable:true,metadata:{name}})
   link.on('data',s=>{if(p===peer)receive(s)})
@@ -112,5 +133,5 @@ $('copy').onclick=async()=>{
  catch{$('hint').textContent='Select the code above and copy it manually.'}
 }
 $('classic').onclick=()=>{if(seat===0&&phase==='lobby'){moveId++;begin(300)}}
-$('again').onclick=()=>seat===0?lobby():resetRoom()
+$('again').onclick=()=>seat===0&&code?lobby():resetRoom()
 window.addEventListener('pagehide',()=>peer?.destroy())

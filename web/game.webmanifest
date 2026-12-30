@@ -1,0 +1,9 @@
+{
+  "name": "Campus Siege",
+  "short_name": "Campus Siege",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#100f19",
+  "theme_color": "#100f19"
+}

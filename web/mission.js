@@ -167,7 +167,7 @@ function summary(){
  const won=match.won
  $('result').textContent=won?'Extraction complete':'Mission failed'
  $('stats').textContent='Wave '+match.wave
- $('again').textContent=seat===0?'Return to lobby':'Leave room'
+ $('again').textContent=!code?'Back to setup':seat===0?'Return to lobby':'Leave room'
  $('report').replaceChildren()
  for(const p of match.heroes){const row=document.createElement('p');row.textContent=p.name+' • '+p.kills+' kills • '+(p.hp?'Rescued':'Lost or left behind');$('report').append(row)}
 }

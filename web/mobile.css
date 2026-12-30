@@ -1,0 +1,40 @@
+#rotateTip{display:none}
+@media(pointer:coarse){
+ body{overscroll-behavior:none}
+ main,body.field main{min-height:100dvh;padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ header>div:first-child{display:none}
+ header button{padding:8px;font-size:11px}
+ #stick{left:max(18px,env(safe-area-inset-left))}
+ #fire{right:max(18px,env(safe-area-inset-right))}
+ input{font-size:16px}
+ #rotateTip{color:#ffd09e;font-size:12px;letter-spacing:0;text-transform:none}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ #rotateTip{display:block}
+ .field #rotateTip{display:none}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ main,body.city:not(.field) main{gap:5px;justify-content:flex-start}
+ body.field main{justify-content:space-between}
+ footer{display:none}
+ header,body.city header{padding:2px;gap:4px;font-size:10px}
+ #intro,#setup,body.city #lobby{margin:auto 0;width:min(490px,100%)}
+ h1{font-size:clamp(42px,16dvh,80px);margin:6px 0}
+ h2,#lobby h2{font-size:25px;margin:3px 0}
+ p,#hint,#message{font-size:12px;line-height:1.22;margin:5px 0}
+ #message:empty{display:none}
+ .box,body.city #lobby{padding:9px 12px}
+ button,.primary,.card,input{padding:7px;font-size:12px}
+ input{font-size:16px;margin-top:2px}
+ .grid,#roster{margin:5px 0;gap:5px}
+ label,small{font-size:10px;letter-spacing:1px}
+ #setup>small{display:none}
+ #joinPanel{display:flex;gap:8px;align-items:end}
+ #joinPanel label{flex:1}
+ #connect{margin:0}
+ #roster .card{padding:4px}
+ #lobby #classic{margin-top:5px!important}
+ #arena:not(.watching) #touchTools{right:calc(104px + env(safe-area-inset-right))}
+ #spin{right:calc(108px + env(safe-area-inset-right))}
+ #gap{min-height:0}
+}
