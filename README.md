@@ -1,5 +1,8 @@
 # Last Stand — Campus Siege
-Open web/index.html in a current browser. For internet play, deploy this project root to Vercel using the Other preset. vercel.json selects web as the output. No build command or runtime dependencies are needed on Vercel.
+[Play Campus Siege](https://campus-siege.vercel.app/) on a laptop or phone. Open web/index.html for local play.
+
+## Automatic deployment
+Push to main to update production on Vercel. The GitHub integration runs node check.cjs before publishing the web directory. Run the same command locally to check scripts and asset directories.
 
 ## Playing with friends
 1. Select Play online and enter a callsign. One player selects Create room and shares the six-character code privately.
