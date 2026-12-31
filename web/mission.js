@@ -4,7 +4,7 @@ function unit(i,name){return {i,name,x:i*1.65-2.5,z:0,hp:100,ammo:30,kills:0,coo
 $('launch').onclick=()=>{
  if(seat!==0||phase!=='lobby'||!renderer)return
  yaw=0;controls={};keys={};firing=false;elapsed=0
- match={intro:26,cargo:true,left:300,heroes:members.map((n,i)=>n?unit(i,n):null).filter(Boolean),foes:[],crates:supplies.map(()=>0),wave:1,spawn:0,num:0}
+ match={intro:31,cargo:true,left:300,heroes:members.map((n,i)=>n?unit(i,n):null).filter(Boolean),foes:[],crates:supplies.map(()=>0),wave:1,spawn:0,num:0}
  phase='arena';show('arena');sendArena()
 }
 function sendArena(){

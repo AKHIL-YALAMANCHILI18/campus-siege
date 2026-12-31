@@ -2,7 +2,7 @@
 let cargoRig,canopy,flightMix,flightBody,landingDust
 // The host owns both countdowns. Correct drift after buffering or tab suspension.
 function classroom(){
- const movie=$('lecture'),elapsed=26-match.intro
+ const movie=$('lecture'),elapsed=31-match.intro
  if(movie.hidden){
   setCinema(true)
   movie.hidden=false
@@ -13,7 +13,7 @@ function classroom(){
  }
  if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
  const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 03':'CAMPUS ALERT'
- const text=elapsed<2.25?'In binary search, start at the middle.':elapsed<5.05?'23 is greater than 16, so look right.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':'Evacuate the building!'
+ const text=elapsed<2.25?'In binary search, start at the middle.':elapsed<5.05?'23 is greater than 16, so look right.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':elapsed<11?'[Screams]':elapsed<17.3?'Evacuate the building!':'[Screams fade down the corridor]'
  if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
  if($('sub').textContent!==text)$('sub').textContent=text
 }
