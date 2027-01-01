@@ -78,6 +78,14 @@ const gameAudio=(()=>{
   if(!ctx)return
   if(match.intro>12){
    if(!lectureSound)lectureSound=play('class',.95,0,1,39-match.intro)
+   // Carry the recorded rotor into the live loop without a volume jump.
+   if(match.intro<13&&!flyby){
+    flyby=play('rotor',0,0,1,0,true)
+    if(flyby){
+     flyby.amp.gain.setValueAtTime(0,ctx.currentTime)
+     flyby.amp.gain.linearRampToValueAtTime(2.5,ctx.currentTime+match.intro-12+.18)
+    }
+   }
    return
   }
   if(lectureSound){fade(lectureSound);lectureSound=null}

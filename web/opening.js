@@ -12,6 +12,9 @@ function classroom(){
   $('sceneTitle').textContent=''
  }
  if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
+ const blend=T.MathUtils.smoothstep(elapsed,26.12,26.95)
+ movie.style.opacity=1-blend
+ $('shotTitle').parentElement.style.opacity=1-T.MathUtils.smoothstep(elapsed,26,26.6)
  const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 03':elapsed<18?'CAMPUS ALERT':elapsed<23?'APEX BLOCK   /   CORRIDOR':'CAMPUS   /   OUTBREAK'
  const text=elapsed<2.25?'In binary search, start at the middle.':elapsed<5.05?'23 is greater than 16, so look right.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':elapsed<11?'[Screams]':elapsed<18?'Evacuate the building!':elapsed<20.3?'[Screams echo down the corridor]':elapsed<23?'[Growling closes in]':'[Helicopter approaching]'
  if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
@@ -21,10 +24,15 @@ function stopLecture(){
  const movie=$('lecture')
  if(movie.hidden)return
  movie.pause();movie.hidden=true;movie.currentTime=0
+ movie.style.opacity=''
+ $('shotTitle').parentElement.style.opacity=''
  $('skip').textContent='Skip intro'
 }
 function setCinema(active){
- if(!active)stopLecture()
+ if(!active){
+  stopLecture()
+  $('shotTitle').parentElement.style.opacity=''
+ }
  document.body.classList.toggle('drop',active)
  $('cinema').hidden=!active
  $('skip').hidden=seat!==0
@@ -81,7 +89,7 @@ function updateFlight(t,dt,room){
  chopper.rotation.set(0,0,0)
  if(!active)return
  if(heldWeapon)heldWeapon.visible=false
- const s=12-match.intro
+ const s=Math.max(0,12-match.intro)
  const sat=v=>Math.min(1,Math.max(0,v))
  const ease=v=>{v=sat(v);return v*v*(3-2*v)}
  const release=3.3,fall=Math.max(0,s-release)
@@ -118,6 +126,8 @@ function updateFlight(t,dt,room){
   cam.lookAt(chopper.position)
   title='Touchdown';caption='Survive five minutes. Extract from the South Wing roof.'
  }
+ if(match.intro>12)return
+ $('shotTitle').parentElement.style.opacity=s<.48?T.MathUtils.smoothstep(s,0,.48):''
  $('shotTitle').textContent='SECTOR 04   /   '+(s<3.3?'APPROACH':s<6.7?'AIRLIFT':'DEPLOYMENT')
  $('sceneTitle').textContent=title;$('sub').textContent=caption
 }
