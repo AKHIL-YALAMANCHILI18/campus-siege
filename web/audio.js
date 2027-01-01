@@ -1,7 +1,7 @@
 // Each browser plays its own mix from synchronized game state.
 const gameAudio=(()=>{
  const clips={}, voices=new Set(), previous=new Map()
- let lectureSound,ctx,master,music,fx,echo,theme,flyby,mode='',nextGrowl=0,landing=false
+ let arrivalSound,lectureSound,ctx,master,music,fx,echo,theme,flyby,mode='',nextGrowl=0,landing=false
  const prefs={music:23,fx:76,mute:false}
  try{Object.assign(prefs,JSON.parse(localStorage.getItem('campus.audio.v1')||'{}'))}catch{}
  const sources=location.protocol==='file:'?new Promise((ok,fail)=>{
@@ -38,6 +38,7 @@ const gameAudio=(()=>{
    damp.frequency.value=2700;reflection.gain.value=.24
    echo.connect(damp).connect(reflection);reflection.connect(echo)
    fx=ctx.createGain();reflection.connect(fx);music=ctx.createGain();fx.connect(master);music.connect(master);volume()
+   decode("arrival").catch(()=>{})
    decode("class").catch(()=>{})
    Promise.all(['shot','rotor','reload','growl','score'].map(decode)).then(startTheme).catch(()=>{$('audioInfo').textContent='Some sounds could not load.'})
   }
@@ -65,7 +66,7 @@ const gameAudio=(()=>{
  function screen(id){
   mode=id;previous.clear();nextGrowl=0;landing=false
   for(const v of voices)if(v!==theme)fade(v)
-  lectureSound=null;flyby=null
+  arrivalSound=null;lectureSound=null;flyby=null
   if(id==='intro'){fade(theme);theme=null}else startTheme()
   volume()
  }
@@ -76,7 +77,11 @@ const gameAudio=(()=>{
  function update(){
   if(mode!=='arena')return
   if(!ctx)return
-  if(match.intro>39)return
+  if(match.intro>39){
+   if(!arrivalSound)arrivalSound=play('arrival',.95,0,1,49-match.intro)
+   return
+  }
+  if(arrivalSound){fade(arrivalSound);arrivalSound=null}
   if(match.intro>12){
    if(!lectureSound)lectureSound=play('class',.95,0,1,39-match.intro)
    // Carry the recorded rotor into the live loop without a volume jump.
