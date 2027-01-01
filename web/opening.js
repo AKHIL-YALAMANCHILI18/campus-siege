@@ -1,4 +1,5 @@
 // A host-timed opening sequence shared by every player
+let cabinDoor
 let cargoRig,canopy,flightMix,flightBody,landingDust
 // The host owns both countdowns. Correct drift after buffering or tab suspension.
 // One continuous film, with separate host skip points for the walk and lecture.
@@ -13,18 +14,24 @@ function classroom(){
   $('sub').textContent=''
   $('shotTitle').parentElement.style.opacity=''
  }
- if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-position)>.55)movie.currentTime=position
+ // Ease small decoder delays back onto the host clock without cutting frames.
+ if(movie.readyState>=1&&!movie.seeking){
+  const drift=position-movie.currentTime
+  if(Math.abs(drift)>.35)movie.currentTime=position
+  const rate=Math.abs(drift)>.045?1+Math.max(-.08,Math.min(.08,drift*.55)):1
+  if(Math.abs(movie.playbackRate-rate)>.009)movie.playbackRate=rate
+ }
  const skip=elapsed<0?'Skip campus':'Skip classroom'
  if($('skip').textContent!==skip)$('skip').textContent=skip
  if(elapsed<0){
- const label=elapsed<1.6?'MSRIT   /   APEX BLOCK':elapsed<6.6?'MCA   /   DEPARTMENT OF COMPUTER APPLICATIONS':'DSA   /   CLASSROOM'
+ const label=elapsed< -8.4?'MSRIT   /   APEX BLOCK':elapsed<6.6?'MCA   /   DEPARTMENT OF COMPUTER APPLICATIONS':'DSA   /   CLASSROOM'
  if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
   return
  }
  const blend=T.MathUtils.smoothstep(elapsed,26.12,26.95)
  movie.style.opacity=1-blend
  $('shotTitle').parentElement.style.opacity=1-T.MathUtils.smoothstep(elapsed,26,26.6)
- const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 06':elapsed<16.8?'CAMPUS ALERT':elapsed<23?'APEX BLOCK   /   CORRIDOR':'CAMPUS   /   OUTBREAK'
+ const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 06':elapsed<16.8?'CAMPUS ALERT':elapsed<23?'APEX BLOCK   /   CORRIDOR':'STUDENT POV   /   OUTBREAK'
  const text=elapsed<2.25?'In binary search, start at the middle.':elapsed<5.05?'23 is greater than 16, so look right.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':elapsed<10.3?'[Screams]':elapsed<11?'[Pen clatters]':elapsed<16.8?'Evacuate the building!':elapsed<20.3?'[Screams echo down the corridor]':elapsed<23?'[Growling closes in]':'[Helicopter approaching]'
  if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
  if($('sub').textContent!==text)$('sub').textContent=text
@@ -33,7 +40,7 @@ function stopLecture(){
 
  const movie=$('lecture')
  if(movie.hidden)return
- movie.pause();movie.hidden=true;movie.currentTime=0
+ movie.pause();movie.playbackRate=1;movie.hidden=true;movie.currentTime=0
  movie.style.opacity=''
  $('shotTitle').parentElement.style.opacity=''
  $('skip').textContent='Skip intro'
@@ -84,6 +91,14 @@ function updateFlight(t,dt,room){
   flightBody=group(chopper);flightBody.add(m)
   flightBody.scale.setScalar(13/box.getSize(new T.Vector3()).z)
   m.position.sub(c)
+  // Align the rotor mast with the pad instead of centering the tail boom.
+  flightBody.position.z=-1.25
+  part(chopper,-1.24,-.29,.65,.06,1.67,1.68,0x141519)
+  part(chopper,-1.39,-1.15,.65,.48,.085,1.78,0x24272a)
+  cabinDoor=group(chopper,-1.31,-.29,.65)
+  part(cabinDoor,0,0,0,.075,1.68,1.69,0x525548)
+  part(cabinDoor,-.05,.31,0,.04,.69,1.35,0x25303b)
+  part(cabinDoor,-.08,-.17,.53,.07,.05,.26,0x171b19)
   flightMix=new T.AnimationMixer(m)
   const clip=src.animations[0].clone()
   clip.tracks=clip.tracks.filter(k=>k.name.endsWith('.quaternion')&&!k.name.includes('chassis'))
@@ -97,21 +112,23 @@ function updateFlight(t,dt,room){
  cargoRig.position.set(2,.67,-5)
  cargoRig.rotation.set(0,0,0)
  chopper.rotation.set(0,0,0)
+ if(cabinDoor)cabinDoor.position.z=.65
  if(!active)return
  if(heldWeapon)heldWeapon.visible=false
  const s=Math.max(0,12-match.intro)
  const sat=v=>Math.min(1,Math.max(0,v))
  const ease=v=>{v=sat(v);return v*v*(3-2*v)}
+ if(cabinDoor)cabinDoor.position.z-=1.74*ease((s-7.59)/.49)*(1-ease((s-11.24)/.72))
  const release=3.3,fall=Math.max(0,s-release)
  const approach=Math.max(0,release-s),depart=Math.max(0,s-4.2)
  const y=Math.max(.67,12.7-(fall<.7?4.9*fall*fall:2.401+3.35*(fall-.7)))
  const ground=fall-3.575
  chopper.position.set(2-1.75*approach*approach+1.02*depart*depart,14.9+.35*approach+.3*depart*depart,-5)
  if(s>=4.2){
-  const travel=ease(depart/4.6),sink=ease((depart-1)/5.7)
-  chopper.position.set(2-2*travel,14.9-13.12*sink,-5+12*travel)
+  const travel=ease(depart/3.45),sink=ease(depart/3.78)
+  chopper.position.set(2-2*travel,14.9-13.04*sink,-5+5*travel)
  }
- chopper.rotation.set(0,-Math.PI/2,-.05*approach+.09*Math.sin(Math.PI*ease(depart/5)))
+ chopper.rotation.set(0,-Math.PI/2,-.05*approach+.09*Math.sin(Math.PI*ease(depart/3.78)))
  cargoRig.position.set(2,y,-5)
  cargoRig.visible=s>=release
  cargoRig.rotation.z=Math.sin(fall*3)*.06*sat(-ground)
@@ -123,7 +140,7 @@ function updateFlight(t,dt,room){
  cam.fov=53;cam.updateProjectionMatrix()
  let title,caption
  if(s<3.3){
-  cam.position.set(9-s*1.5,10+s*1.2,13*wide)
+  cam.position.set(chopper.position.x+9-s*1.5,1.7+12*ease(s/3.3),-4+17*wide*ease(s/3.3))
   cam.lookAt(chopper.position.x,14,-5)
   title='Campus siege';caption='Raven One approaching the landing zone.'
  }else if(s<6.7){
@@ -132,13 +149,13 @@ function updateFlight(t,dt,room){
   title='Supply drop';caption='Orange crate inbound. Watch the courtyard.'
  }else{
   const k=ease((s-6.7)/5.3)
-  cam.position.set(13-3*k,6-4*k,16)
-  cam.lookAt(chopper.position)
+  cam.position.set(-7+4*k,4.7-3*k,-11*wide+3*k)
+  cam.lookAt(-.6,Math.max(1.2,chopper.position.y-.58),-2*k)
   title='Touchdown';caption='Survive five minutes. Extract from the South Wing roof.'
  }
  if(match.intro>12)return
  $('shotTitle').parentElement.style.opacity=s<.48?T.MathUtils.smoothstep(s,0,.48):''
- $('shotTitle').textContent='SECTOR 04   /   '+(s<3.3?'APPROACH':s<6.7?'AIRLIFT':'DEPLOYMENT')
+ $('shotTitle').textContent='RAVEN ONE   /   '+(s<3.3?'APPROACH':s<6.7?'AIRLIFT':'DEPLOYMENT')
  $('sceneTitle').textContent=title;$('sub').textContent=caption
 }
 function healthBar3D(a,p){
@@ -206,7 +223,7 @@ function missionEffects(t,room){
  if(m.left>294){
   const a=300-m.left
   chopper.rotation.y=-Math.PI/2
-  chopper.position.set(a*a*.65,1.78+2*a+a*a*.53,7)
+  chopper.position.set(a*a*.65,1.86+2*a+a*a*.53,0)
  }
  if(!m.outro)return
  $('skip').hidden=true

@@ -34,6 +34,7 @@ function lock(){
 function engaged(){return phase==='arena'&&!match.intro&&!match.outro&&!$('guide').open&&!$('mixer').open}
 addEventListener('contextmenu',e=>{if(engaged())e.preventDefault()})
 document.addEventListener('pointerlockchange',()=>{
+ if(document.pointerLockElement)confirmReady()
  if(!document.pointerLockElement){firing=zoom=false;keys={}}
 })
 addEventListener('pointerdown',e=>{
@@ -159,5 +160,5 @@ function firstPerson(p,t,dt){
  heldWeapon.rotation.set(kick*.04+(p.reload?-.46:0),zoom?0:.115,p.reload?.54:0)
  updateCarbine(p,t)
  flashMesh.visible=hands.age<.043&&!hands.reload;kick=hands.kick
- $('lock').hidden=!!document.pointerLockElement||matchMedia('(pointer:coarse)').matches
+ $('lock').hidden=match.waiting||!!document.pointerLockElement||matchMedia('(pointer:coarse)').matches
 }
