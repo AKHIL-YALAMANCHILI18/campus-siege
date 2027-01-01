@@ -1,7 +1,30 @@
 // A host-timed opening sequence shared by every player
 let cargoRig,canopy,flightMix,flightBody,landingDust
 // The host owns both countdowns. Correct drift after buffering or tab suspension.
+function campusArrival(){
+ const movie=$('arrival'),elapsed=49-match.intro
+ if(movie.hidden){
+  setCinema(true)
+  movie.hidden=false
+  movie.play().catch(()=>{})
+  $('skip').textContent='Skip campus'
+  $('sceneTitle').textContent=''
+  $('sub').textContent=''
+  $('shotTitle').parentElement.style.opacity=''
+ }
+ if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
+ const label=elapsed<2?'MSRIT   /   BENGALURU':elapsed<115/24?'APEX BLOCK':elapsed<178/24?'MCA   /   DEPARTMENT OF COMPUTER APPLICATIONS':'DSA   /   CLASSROOM'
+ if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
+}
+function stopArrival(){
+ const movie=$('arrival')
+ if(movie.hidden)return
+ movie.pause();movie.hidden=true;movie.currentTime=0
+ $('skip').textContent='Skip intro'
+}
 function classroom(){
+ if(match.intro>39){campusArrival();return}
+ stopArrival()
  const movie=$('lecture'),elapsed=39-match.intro
  if(movie.hidden){
   setCinema(true)
@@ -21,6 +44,7 @@ function classroom(){
  if($('sub').textContent!==text)$('sub').textContent=text
 }
 function stopLecture(){
+ stopArrival()
  const movie=$('lecture')
  if(movie.hidden)return
  movie.pause();movie.hidden=true;movie.currentTime=0
@@ -38,7 +62,7 @@ function setCinema(active){
  $('skip').hidden=seat!==0
 }
 $('skip').onclick=()=>{
- if(seat===0&&phase==='arena'&&match.intro){match.intro=match.intro>12?12:0;sendArena()}
+ if(seat===0&&phase==='arena'&&match.intro){match.intro=match.intro>39?39:match.intro>12?12:0;sendArena()}
 }
 function prepareDrop(){
  cargoRig=group(world)

@@ -76,6 +76,7 @@ const gameAudio=(()=>{
  function update(){
   if(mode!=='arena')return
   if(!ctx)return
+  if(match.intro>39)return
   if(match.intro>12){
    if(!lectureSound)lectureSound=play('class',.95,0,1,39-match.intro)
    // Carry the recorded rotor into the live loop without a volume jump.
