@@ -152,7 +152,6 @@ function drawCampus(t){
   a.legs[0].rotation.x=step;a.legs[1].rotation.x=-step
   a.muzzle.visible=!!p.shot;a.muzzle.scale.z=p.shot?.18:.12
   if(a.label){
-   a.label.visible=true
    const name=p.name+(p.i===seat?' • YOU':'')
    if(a.name!==name){
     const m=a.label.material;m.map.dispose();m.dispose();g.remove(a.label);a.label.geometry.dispose()
@@ -170,22 +169,7 @@ function drawCampus(t){
   cam.lookAt(offset,mobile?1.3-dist*.235:1.35,0)
   ids.forEach((i,j)=>draw({i,hp:1,x:(j-(ids.length-1)/2)*1.92,z:0,angle:-.18+.07*Math.sin(t+i),name:members[i]}))
  }else if(match.intro>0){
-  // Exit the port door one at a time, then fan out to the spawn points.
-  match.heroes.forEach((h,j)=>{
-   const time=12-match.intro-8.05-j*.58
-   if(time<0)return
-   const step=T.MathUtils.smoothstep(time,0,.48)
-   const spread=T.MathUtils.smoothstep(time,.23,1.77)
-   const x=-.65+(h.x+.65)*spread,z=-1.16-step+(h.z+2.16)*spread
-   const y=.47*(1-step)
-   const vx=(h.x+.65)*spread*(1-spread)*3.9
-   const vz=step*(1-step)*12.5+5.6*spread*(1-spread)
-   const speed=Math.hypot(vx,vz)
-   draw({...h,x,y,z,angle:Math.PI-Math.atan2(vx,vz+.25),speed,walk:speed>.1})
-   const actor=actors.get('p'+h.i)
-   actor.g.position.set(x,y,z)
-   if(actor.label)actor.label.visible=false
-  })
+  match.heroes.forEach(h=>draw(h))
  }else{
   const p=viewer||match.heroes[0]
   if(!match.outro&&!fallingView()){

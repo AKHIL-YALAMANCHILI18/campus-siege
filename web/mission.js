@@ -1,18 +1,10 @@
 const supplies=[[-10,9],[10,9],[-10,-9],[10,-9],[0,28],[0,-28]]
-let confirmed=false
-function confirmReady(){
- if(phase==='arena'&&match.waiting&&!match.intro)confirmed=true
-}
-$('deployReady').onclick=()=>{
- confirmReady()
- if(matchMedia('(pointer:fine)').matches&&!document.pointerLockElement)lock()
-}
 let yaw=0,match,controls={},keys={},stick=[0,0],firing=false,lastSignal=0,lastFrame=performance.now(),elapsed=0,packets=0
-function unit(i,name){return {i,name,x:i*1.65-2.5,z:-3.6,hp:100,ammo:30,kills:0,cool:0,reload:0,shot:0,angle:Math.PI}}
+function unit(i,name){return {i,name,x:i*1.65-2.5,z:0,hp:100,ammo:30,kills:0,cool:0,reload:0,shot:0,angle:Math.PI}}
 $('launch').onclick=()=>{
  if(seat!==0||phase!=='lobby'||!renderer)return
  yaw=0;controls={};keys={};firing=false;elapsed=0
- confirmed=false;match={waiting:true,intro:49,cargo:true,left:300,heroes:members.map((n,i)=>n?unit(i,n):null).filter(Boolean),foes:[],crates:supplies.map(()=>0),wave:1,spawn:0,num:0}
+ match={intro:49,cargo:true,left:300,heroes:members.map((n,i)=>n?unit(i,n):null).filter(Boolean),foes:[],crates:supplies.map(()=>0),wave:1,spawn:0,num:0}
  phase='arena';show('arena');sendArena()
 }
 function sendArena(){
@@ -21,7 +13,7 @@ function sendArena(){
 function syncArena(s){
  const starting=phase!=='arena';phase=s.type;match=s.match
  if(phase==='debrief')return summary()
- if(starting){confirmed=false;yaw=0;keys={};firing=false;show('arena')}
+ if(starting){yaw=0;keys={};firing=false;show('arena')}
 }
 function dropPlayer(i){
  const p=match.heroes.find(h=>h.i===i)
@@ -29,11 +21,6 @@ function dropPlayer(i){
 }
 function guestInput(i,m){
  if(match.intro||!members[i]||!m||!Number.isFinite(m.x)||!Number.isFinite(m.z))return
- if(match.waiting){
-  const hero=match.heroes.find(h=>h.i===i)
-  if(hero&&m.ready===true)hero.ready=true
-  return
- }
  const old=controls[i]||{}
  const count=Number.isSafeInteger(m.trigger)?m.trigger:0
  controls[i]={pending:old.pending||count>(old.count||0),count,aiming:!!m.aiming,yaw:Number.isFinite(m.yaw)?m.yaw:0,pitch:Number.isFinite(m.pitch)?clamp(m.pitch,-1.3,1.3):0,x:Math.max(-1,Math.min(1,m.x)),z:Math.max(-1,Math.min(1,m.z)),fire:!!m.fire,reload:!!m.reload,at:performance.now()}
@@ -107,10 +94,6 @@ function simulate(dt){
  if(match.intro>0){match.intro=Math.max(0,match.intro-dt);return}
  const m=match,team=m.heroes.filter(p=>p.hp)
  if(!team.length)return finishFlight(false)
- if(m.waiting){
-  if(team.some(h=>!h.ready))return
-  m.waiting=false
- }
  m.left=Math.max(0,m.left-dt)
  if(!m.left){
   if(!m.board&&team.some(onPad))m.board=10
@@ -189,12 +172,6 @@ function summary(){
  for(const p of match.heroes){const row=document.createElement('p');row.textContent=p.name+' • '+p.kills+' kills • '+(p.hp?'Rescued':'Lost or left behind');$('report').append(row)}
 }
 function hud(){
- const button=$('deployReady')
- button.hidden=!match.waiting||!!match.intro
- if(!button.hidden){
-  const team=match.heroes.filter(h=>h.hp)
-  button.textContent=confirmed?'Waiting for squad • '+team.filter(h=>h.ready).length+'/'+team.length:'Soldier POV • Click or tap when ready'
- }
  const p=match.heroes.find(h=>h.i===(watch.active?watch.id:seat))||match.heroes[0]
  $('vitals').textContent=p.hp?p.name+' • '+p.hp+' HP • '+(p.reload?'Reloading':p.ammo+'/30'):!impactView.death||fallingView()?'Eliminated':'Spectating • '+(match.heroes.find(h=>h.hp)?.name||'Squad')
  const sec=Math.ceil(match.left)
@@ -208,7 +185,6 @@ function frame(now){
  if(phase==='arena'){
   if(!match.intro&&!watch.active)yaw+=dt*2*((keys.q?1:0)-(keys.e?1:0))
   const input=watch.active||match.intro||($('guide').open||$('mixer').open)?{x:0,z:0}:control()
-  if(match.waiting&&!match.intro)input.ready=confirmed
   if(seat===0){
    guestInput(0,input);elapsed+=dt
    while(elapsed>=.033&&phase==='arena'){simulate(.033);touchReloadPending=false;elapsed-=.033}
