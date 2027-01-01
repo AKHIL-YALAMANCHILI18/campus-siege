@@ -24,8 +24,8 @@ function classroom(){
  const blend=T.MathUtils.smoothstep(elapsed,26.12,26.95)
  movie.style.opacity=1-blend
  $('shotTitle').parentElement.style.opacity=1-T.MathUtils.smoothstep(elapsed,26,26.6)
- const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 06':elapsed<18?'CAMPUS ALERT':elapsed<23?'APEX BLOCK   /   CORRIDOR':'CAMPUS   /   OUTBREAK'
- const text=elapsed<2.25?'In binary search, start at the middle.':elapsed<5.05?'23 is greater than 16, so look right.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':elapsed<11?'[Screams]':elapsed<18?'Evacuate the building!':elapsed<20.3?'[Screams echo down the corridor]':elapsed<23?'[Growling closes in]':'[Helicopter approaching]'
+ const label=elapsed<4.7?'APEX BLOCK   /   DSA':elapsed<7.45?'ROW 06':elapsed<16.8?'CAMPUS ALERT':elapsed<23?'APEX BLOCK   /   CORRIDOR':'CAMPUS   /   OUTBREAK'
+ const text=elapsed<2.25?'In binary search, start at the middle.':elapsed<5.05?'23 is greater than 16, so look right.':elapsed<7.45?'[Coughing]':elapsed<9?'First infection detected.':elapsed<10.3?'[Screams]':elapsed<11?'[Pen clatters]':elapsed<16.8?'Evacuate the building!':elapsed<20.3?'[Screams echo down the corridor]':elapsed<23?'[Growling closes in]':'[Helicopter approaching]'
  if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
  if($('sub').textContent!==text)$('sub').textContent=text
 }
