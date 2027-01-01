@@ -13,7 +13,7 @@ function campusArrival(){
   $('shotTitle').parentElement.style.opacity=''
  }
  if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
- const label=elapsed<2?'MSRIT   /   BENGALURU':elapsed<115/24?'APEX BLOCK':elapsed<178/24?'MCA   /   DEPARTMENT OF COMPUTER APPLICATIONS':'DSA   /   CLASSROOM'
+ const label=elapsed<1.6?'MSRIT   /   APEX BLOCK':elapsed<6.6?'MCA   /   DEPARTMENT OF COMPUTER APPLICATIONS':'DSA   /   CLASSROOM'
  if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
 }
 function stopArrival(){
