@@ -77,7 +77,7 @@ const gameAudio=(()=>{
   if(mode!=='arena')return
   if(!ctx)return
   if(match.intro>12){
-   if(!lectureSound)lectureSound=play('class',.95,0,1,31-match.intro)
+   if(!lectureSound)lectureSound=play('class',.95,0,1,39-match.intro)
    return
   }
   if(lectureSound){fade(lectureSound);lectureSound=null}
