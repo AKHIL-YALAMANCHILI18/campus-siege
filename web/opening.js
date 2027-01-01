@@ -1,40 +1,26 @@
 // A host-timed opening sequence shared by every player
 let cargoRig,canopy,flightMix,flightBody,landingDust
 // The host owns both countdowns. Correct drift after buffering or tab suspension.
-function campusArrival(){
- const movie=$('arrival'),elapsed=49-match.intro
- if(movie.hidden){
-  setCinema(true)
-  movie.hidden=false
-  movie.play().catch(()=>{})
-  $('skip').textContent='Skip campus'
-  $('sceneTitle').textContent=''
-  $('sub').textContent=''
-  $('shotTitle').parentElement.style.opacity=''
- }
- if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
- const label=elapsed<1.6?'MSRIT   /   APEX BLOCK':elapsed<6.6?'MCA   /   DEPARTMENT OF COMPUTER APPLICATIONS':'DSA   /   CLASSROOM'
- if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
-}
-function stopArrival(){
- const movie=$('arrival')
- if(movie.hidden)return
- movie.pause();movie.hidden=true;movie.currentTime=0
- $('skip').textContent='Skip intro'
-}
+// One continuous film, with separate host skip points for the walk and lecture.
 function classroom(){
- if(match.intro>39){campusArrival();return}
- stopArrival()
- const movie=$('lecture'),elapsed=39-match.intro
+ const movie=$('lecture'),position=49-match.intro,elapsed=position-10
  if(movie.hidden){
   setCinema(true)
   movie.hidden=false
   movie.muted=true
   movie.play().catch(()=>{})
-  $('skip').textContent='Skip classroom'
   $('sceneTitle').textContent=''
+  $('sub').textContent=''
+  $('shotTitle').parentElement.style.opacity=''
  }
- if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-elapsed)>.55)movie.currentTime=elapsed
+ if(movie.readyState>=1&&!movie.seeking&&Math.abs(movie.currentTime-position)>.55)movie.currentTime=position
+ const skip=elapsed<0?'Skip campus':'Skip classroom'
+ if($('skip').textContent!==skip)$('skip').textContent=skip
+ if(elapsed<0){
+ const label=elapsed<1.6?'MSRIT   /   APEX BLOCK':elapsed<6.6?'MCA   /   DEPARTMENT OF COMPUTER APPLICATIONS':'DSA   /   CLASSROOM'
+ if($('shotTitle').textContent!==label)$('shotTitle').textContent=label
+  return
+ }
  const blend=T.MathUtils.smoothstep(elapsed,26.12,26.95)
  movie.style.opacity=1-blend
  $('shotTitle').parentElement.style.opacity=1-T.MathUtils.smoothstep(elapsed,26,26.6)
@@ -44,7 +30,7 @@ function classroom(){
  if($('sub').textContent!==text)$('sub').textContent=text
 }
 function stopLecture(){
- stopArrival()
+
  const movie=$('lecture')
  if(movie.hidden)return
  movie.pause();movie.hidden=true;movie.currentTime=0
