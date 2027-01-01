@@ -57,76 +57,6 @@ function prepareDrop(){
   part(landingDust,Math.cos(a)*1.3,.1,Math.sin(a)*1.3,.85,.26,.9,0xbfa986,roundGeo)
  }
 }
-let cabin,doorway,evacuees=[]
-function buildCabin(){
- cabin=group(world)
- doorway=group(world,0,1.36,5.68)
- part(doorway,0,0,0,1.84,1.73,.09,0x111516)
- part(doorway,0,-.91,-.14,1.98,.1,.46,0x373b37)
- for(const h of [-1,1])part(doorway,h*.94,0,0,.06,1.85,.13,0x454b43)
- const plate=(...args)=>part(cabin,...args)
- plate(0,-.06,1.45,4.6,.12,3.1,0x24292a)
- plate(0,2.08,1.45,4.6,.18,3.1,0x303536)
- for(let j=-8;j<=8;j++)plate(j*.24,.006,1.45,.018,.012,2.9,0x494e4e)
- for(const h of [-1,1]){
-  plate(h*2.15,1,1.45,.18,2,3,0x313637)
-  plate(h*1.96,1,.02,.35,2,.18,0x1a2022)
-  plate(h*1.72,1,.04,.05,2,.06,0x717676)
-  for(let j=0;j<4;j++){
-   plate(h*1.96,1,j*.8,.22,2,.09,0x191e21)
-   plate(h*1.86,1.76,j*.8,.06,.06,.16,0xff5932,cube,false)
-  }
-  plate(h*1.86,.48,1.68,.52,.13,1.97,0x44483b)
- }
- for(let i=-9;i<=9;i++)plate(i*.18,.01,0,.16,.015,.12,i%2?0xb58b36:0x191919)
-}
-function cinematicPursuit(s){
- if(!evacuees.length&&assets.has('walking22')&&assets.has('zombie8')){
-  for(let i=0;i<7;i++){
-   const undead=i>=4,src=assets.get(undead?'zombie8':'walking22')
-   const g=group(world),model=ModelTools.clone(src.scene),mix=new T.AnimationMixer(model)
-   g.add(model)
-   const clip=undead?src.animations.find(c=>c.name==='Walk_InPlace'):src.animations[0]
-   mix.clipAction(clip).play();mix.setTime(.01)
-   g.updateMatrixWorld(true)
-   const bounds=new T.Box3().setFromObject(model,true)
-   g.scale.setScalar(1.76/bounds.getSize(new T.Vector3()).y)
-   let hips
-   model.traverse(o=>{
-    if(o.isBone&&/Hips/i.test(o.name))hips=o
-    if(o.isMesh&&!undead){o.material=o.material.clone();o.material.color.setHex([0xf4cabc,0x92aed7,0xb7d195,0xeeb55c][i])}
-   })
-   evacuees.push({g,mix,hips,base:hips?.position.clone(),dy:-bounds.min.y*g.scale.y})
-  }
- }
- evacuees.forEach(({g,mix,hips,base,dy},i)=>{
-  mix.setTime(s*2.25+i*.31)
-  if(hips){hips.position.x=base.x;hips.position.z=base.z}
-  g.rotation.y=Math.PI/2
-  g.position.set(3.1*s-4-i*1.05,dy,-4+(i%3)*1.16)
- })
-}
-function deploySquad(s,draw){
- const inside=s<3.3
- if(!cabin)buildCabin()
- cabin.visible=inside
- if(inside){
-  cabin.position.set(2*s-5,10-.55*s,6)
- }
- if(s<8)cinematicPursuit(s)
- match.heroes.forEach((h,j)=>{
-  const side=j%2?1:-1,rank=Math.floor(j/2)
-  const k=clamp((s-8.15-rank*.42)/3,0,1)
-  const x=inside?cabin.position.x+side*(.88+rank*.55):side*.52+(h.x-side*.52)*k
-  const z=inside?6.37+rank*.63:5.58-5.58*k
-  draw({...h,x,z,y:inside?cabin.position.y:Math.max(0,.52-k*2.5),angle:Math.PI+(inside?side*.55:Math.atan2(-h.x,6)),look:inside?-.81:-.12,walk:!inside&&k>0&&k<1,speed:2.4})
-  const a=actors.get('p'+h.i)
-  a.g.visible=inside||s>=8.15+rank*.42
-  a.g.position.set(x,inside?cabin.position.y:Math.max(0,.52-k*2.5),z)
-  if(a.label)a.label.visible=false
- })
-}
-
 function updateFlight(t,dt,room){
  if(!cargoRig)prepareDrop()
  if(!flightBody&&assets.has('heli9')){
@@ -149,9 +79,6 @@ function updateFlight(t,dt,room){
  cargoRig.position.set(2,.67,-5)
  cargoRig.rotation.set(0,0,0)
  chopper.rotation.set(0,0,0)
- if(doorway)doorway.visible=active&&match.intro<4.08
- if(cabin)cabin.visible=active&&match.intro>8.7
- for(const {g} of evacuees)g.visible=active&&match.intro>4
  if(!active)return
  if(heldWeapon)heldWeapon.visible=false
  const s=12-match.intro
@@ -163,10 +90,10 @@ function updateFlight(t,dt,room){
  const ground=fall-3.575
  chopper.position.set(2-1.75*approach*approach+1.02*depart*depart,14.9+.35*approach+.3*depart*depart,-5)
  if(s>=4.2){
-  const travel=ease(depart/3.45),sink=ease(depart/3.78)
+  const travel=ease(depart/4.6),sink=ease((depart-1)/5.7)
   chopper.position.set(2-2*travel,14.9-13.12*sink,-5+12*travel)
  }
- chopper.rotation.set(0,-Math.PI/2,-.05*approach+.09*Math.sin(Math.PI*ease(depart/3.78)))
+ chopper.rotation.set(0,-Math.PI/2,-.05*approach+.09*Math.sin(Math.PI*ease(depart/5)))
  cargoRig.position.set(2,y,-5)
  cargoRig.visible=s>=release
  cargoRig.rotation.z=Math.sin(fall*3)*.06*sat(-ground)
@@ -178,21 +105,18 @@ function updateFlight(t,dt,room){
  cam.fov=53;cam.updateProjectionMatrix()
  let title,caption
  if(s<3.3){
-  const k=ease((s-.75)/1.65),v=cabin.position
-  cam.fov=72-34*k;cam.updateProjectionMatrix()
-  cam.position.set(v.x+.28-.36*k,v.y+1.68+.022*Math.sin(30*s),8.42-2.67*k)
-  cam.lookAt(v.x-.44+1.3*k,v.y+.88-8.7*k,6.12-9*k)
-  cam.rotateZ(.026*Math.sin(s*2))
-  title='';caption='Students in the courtyard. Infected right behind them.'
- }else if(s<6.6){
-  cam.position.set(11,8,12*wide)
-  cam.lookAt(1,(chopper.position.y+y)*.5,-3)
+  cam.position.set(9-s*1.5,10+s*1.2,13*wide)
+  cam.lookAt(chopper.position.x,14,-5)
+  title='Campus siege';caption='Raven One approaching the landing zone.'
+ }else if(s<6.7){
+  cam.position.set(2+Math.sin(fall*.64)*10*wide,Math.max(2.1,y-1.2),-5+Math.cos(fall*.64)*10*wide)
+  cam.lookAt(2,y+1.7,-5)
   title='Supply drop';caption='Orange crate inbound. Watch the courtyard.'
  }else{
-  const k=ease((s-6.6)/1.65),move=ease((s-8)/4)
-  cam.position.set(8-7*k-2*move,4.6-3.15*k, -1-3*move)
-  cam.lookAt(0,chopper.position.y-.46*k,7-7*move)
-  title='';caption=s<8.25?'Touchdown.':'Move out. Extract from the South Wing roof in five minutes.'
+  const k=ease((s-6.7)/5.3)
+  cam.position.set(13-3*k,6-4*k,16)
+  cam.lookAt(chopper.position)
+  title='Touchdown';caption='Survive five minutes. Extract from the South Wing roof.'
  }
  $('shotTitle').textContent='SECTOR 04   /   '+(s<3.3?'APPROACH':s<6.7?'AIRLIFT':'DEPLOYMENT')
  $('sceneTitle').textContent=title;$('sub').textContent=caption
@@ -252,8 +176,7 @@ function missionEffects(t,room){
  emergency.position.copy(cam.position);emergency.position.y+=.8
  torch.position.copy(cam.position)
  cam.getWorldDirection(torch.target.position).add(cam.position)
- chopper.visible=!(m&&m.intro>8.7)
-
+ chopper.visible=true
  if(!m||m.intro)return
  const b=halls.find(h=>h.roof),pad=globalAt(b,5.5,6.5),y=b.floors*storey+1.78
  const k=Math.min(1,m.left/12)

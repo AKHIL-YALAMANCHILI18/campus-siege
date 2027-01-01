@@ -148,7 +148,6 @@ function drawCampus(t){
   a.legs[0].rotation.x=step;a.legs[1].rotation.x=-step
   a.muzzle.visible=!!p.shot;a.muzzle.scale.z=p.shot?.18:.12
   if(a.label){
-   a.label.visible=true
    const name=p.name+(p.i===seat?' • YOU':'')
    if(a.name!==name){
     const m=a.label.material;m.map.dispose();m.dispose();g.remove(a.label);a.label.geometry.dispose()
@@ -166,7 +165,7 @@ function drawCampus(t){
   cam.lookAt(offset,mobile?1.3-dist*.235:1.35,0)
   ids.forEach((i,j)=>draw({i,hp:1,x:(j-(ids.length-1)/2)*1.92,z:0,angle:-.18+.07*Math.sin(t+i),name:members[i]}))
  }else if(match.intro>0){
-  deploySquad(12-match.intro,draw)
+  match.heroes.forEach(h=>draw(h))
  }else{
   const p=viewer||match.heroes[0]
   if(!match.outro&&!fallingView()){

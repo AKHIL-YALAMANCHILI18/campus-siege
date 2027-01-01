@@ -1,4 +1,4 @@
-const assets=new Map(), modelIDs=["carbine","canary","palmyra","window0","annex",'heli9','soldier8','swat10','zombie2','zombie6','zombie5','zombie8','brick7','brick4','brick5','apartment6','oak0','oak2','sedan3','sedan5','walking22']
+const assets=new Map(), modelIDs=["carbine","canary","palmyra","window0","annex",'heli9','soldier8','swat10','zombie2','zombie6','zombie5','zombie8','brick7','brick4','brick5','apartment6','oak0','oak2','sedan3','sedan5']
 function installModel(n,asset){
  const root=asset.scene
  root.traverse(o=>{
